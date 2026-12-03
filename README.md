@@ -1,91 +1,65 @@
 # obsy
 
-Prise de notes locale pour coffres Markdown, écrite en Rust.
-Wikilinks, graphe, rétroliens, recherche, thèmes — dans **22 Mo de mémoire**.
+Local-first Markdown vault note-taking app written in Rust.
+Wikilinks, graph view, backlinks, search, and themes in **22 MB of RAM**.
 
-![démonstration](site/img/obsy-demo.gif)
+![demo](site/img/obsy-demo.gif)
 
-Réécriture indépendante, sans navigateur embarqué ni runtime tiers : un
-processus, du Rust du moteur d'indexation au rendu. Le coffre reste un
-dossier de fichiers Markdown, lisible par n'importe quel autre outil.
+Built from scratch with no embedded browser or third-party runtime: a single Rust process from the indexing engine to the UI. Your vault remains a plain folder of Markdown files readable by any editor.
 
-## Mémoire mesurée
+## Measured Memory
 
-| Contexte | obsy | Obsidian (Electron) |
+| Context | obsy | Obsidian (Electron) |
 |---|---|---|
-| Interface native, au repos | **22 Mo** | 180 à 250 Mo (rapporté) |
-| Interface native, coffre de 5 000 notes | **71 Mo**, sans pic | — |
-| Interface web fidèle (moteur HTML) | **127 Mo** | — |
+| Native UI, idle | **22 MB** | 180 to 250 MB (reported) |
+| Native UI, 5,000-note vault | **71 MB**, no spikes | N/A |
+| Web UI (embedded HTML engine) | **127 MB** | N/A |
 
-Mesures RSS d'un processus complet, rendu logiciel, protocole reproductible :
-[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
+Full-process RSS measurements with software rendering and reproducible protocol: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
 
-## Fonctionnalités
+## Features
 
-- **Coffre** : scan récursif, frontmatter YAML, tags, aliases,
-  rétroliens/liens sortants, opérations atomiques confinées au coffre,
-  corbeille, import/export `.zip`, snapshots.
-- **Édition** : éditeur avec coloration de la source (18 types de
-  fragments), aperçu live (titres, listes imbriquées, tâches, tableaux,
-  callouts, tags), propriétés éditables, sauvegarde atomique,
-  multi-onglets avec tampons non sauvegardés préservés.
-- **Navigation** : sélecteur rapide (Ctrl+K, recherche approximative,
-  notes récentes), palette de commandes (Ctrl+P), recherche globale avec
-  opérateurs (`path:`, `tag:`, `line:`, exclusion) et remplacement,
-  recherche dans la note (Ctrl+F).
-- **Graphe** : force-dirigé interactif, zoom et déplacement, nœuds
-  colorés par dossier, glisser-déposer, vues complète et locale.
-- **Organisation** : calendrier mensuel avec notes quotidiennes,
-  modèles (`{{title}}`, `{{date}}`), signets, notes récentes.
-- **Export** : PDF, publication en site statique avec liens internes et
-  rétroliens par page, export du coffre.
-- **Apparence** : thèmes clair et sombre, polices et icônes embarquées
-  (Inter, Lucide), panneaux redimensionnables persistés.
-- **Moteur** : service HTTP local (`/files`, `/search`, `/graph`,
-  `/backlinks`, `/metadata`, `/sync` — 23 opérations) avec confinement
-  des chemins ; le même moteur alimente les deux interfaces.
+- **Vault**: recursive scan, YAML frontmatter, tags, aliases, backlinks and outgoing links, vault-confined atomic file operations, trash, `.zip` import/export, snapshots.
+- **Editor**: source syntax highlighting (18 fragment types), live preview (headings, nested lists, tasks, tables, callouts, tags), editable properties, atomic saves, multi-tab with unsaved buffer preservation.
+- **Navigation**: quick switcher (`Ctrl+K`, fuzzy search, recent notes), command palette (`Ctrl+P`), global search with operators (`path:`, `tag:`, `line:`, negation) and replace, in-note search (`Ctrl+F`).
+- **Graph**: interactive force-directed graph, pan/zoom, folder-colored nodes, drag-and-drop, global and local views.
+- **Organization**: monthly calendar with daily notes, templates (`{{title}}`, `{{date}}`), bookmarks, recent notes.
+- **Export**: PDF export, static site publishing with internal links and per-page backlinks, vault export.
+- **Appearance**: light and dark themes, bundled fonts and icons (Inter, Lucide), persistent resizable panes.
+- **Engine**: local HTTP service (`/files`, `/search`, `/graph`, `/backlinks`, `/metadata`, `/sync`, 23 operations) with path confinement; the same engine powers both UIs.
 
-Les raccourcis suivent les conventions d'Obsidian et sont remappables
-via `hotkeys.json`.
+Keybindings follow Obsidian conventions and can be remapped via `hotkeys.json`.
 
-## Installer
+## Install
 
-Binaires Linux (x64), macOS (x64, arm64) et Windows (x64) sur la page
-[Releases](https://github.com/j0ltdevv/obsy/releases).
+Prebuilt binaries for Linux (x64), macOS (x64, arm64), and Windows (x64) are on the [Releases](https://github.com/j0ltdevv/obsy/releases) page.
 
-Depuis les sources (Rust 1.75+) :
+Build from source (Rust 1.75+):
 
 ```sh
 cargo build --release --bin obsy
 ./target/release/obsy
 ```
 
-L'application démarre sur un coffre de démonstration ; pointez-la vers
-votre dossier de notes Markdown existant.
+Launches on a demo vault; point it to your existing Markdown folder.
 
 ## Architecture
 
 ```
-src/vault/    coffre : scan, index, liens, thèmes, export (testable, sans UI)
-src/engine/   moteur HTTP : API REST + pont /sync confiné
-src/ui/       interface native iced (22 Mo)
-src/app/      état et entrées/sorties de l'interface native
-web/          interface web (127 Mo avec un moteur HTML embarqué)
+src/vault/    vault: scan, index, links, themes, export (testable without UI)
+src/engine/   HTTP engine: REST API + confined /sync bridge
+src/ui/       native iced UI (22 MB)
+src/app/      state and I/O for the native UI
+web/          web UI (127 MB with embedded HTML engine)
 ```
 
-Documentation : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
-[`docs/MANUEL.md`](docs/MANUEL.md), feuille de route
-[`docs/ROADMAP-PARITE.md`](docs/ROADMAP-PARITE.md).
-Site de présentation : [`site/index.html`](site/index.html).
+Docs: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/MANUEL.md`](docs/MANUEL.md), [`docs/ROADMAP-PARITE.md`](docs/ROADMAP-PARITE.md).
+Landing page: [`site/index.html`](site/index.html).
 
-## Périmètre
+## Scope
 
-Le cœur local est couvert. Ne sont pas livrés : la synchronisation
-multi-appareils, les greffons tiers JavaScript/CSS d'Obsidian,
-l'application mobile — ils demandent des choix d'architecture dédiés
-(moteur JS embarqué, protocole de synchronisation).
+Covers the local core. Not included: multi-device sync, third-party Obsidian JS/CSS plugins, and mobile apps (each requires dedicated architecture choices).
 
-## Licence
+## License
 
-MIT. Polices et icônes embarquées sous leurs licences respectives
-(Inter OFL, Lucide ISC), détail dans [`THIRD-PARTY.md`](THIRD-PARTY.md).
+MIT. Bundled fonts and icons keep their respective licenses (Inter OFL, Lucide ISC); see [`THIRD-PARTY.md`](THIRD-PARTY.md).
